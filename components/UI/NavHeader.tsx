@@ -7,11 +7,15 @@ interface NavHeaderProps {
   className?: string;
 }
 
-export default function NavHeader({ href, children, className = "" }: NavHeaderProps) {
+export default function NavHeader({
+  href,
+  children,
+  className = "",
+}: NavHeaderProps) {
   return (
-    <Link 
-      href={href} 
-      className={`bg-accent text-primary text-sm/4 flex justify-center items-center p-1 hover:bg-secondary ${className}`}
+    <Link
+      href={href}
+      className={`bg-accent text-primary text-xs/4 font-semibold flex justify-center items-center p-1 hover:bg-secondary ${className}`}
     >
       {children}
     </Link>

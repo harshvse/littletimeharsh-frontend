@@ -16,13 +16,13 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #ffffff;
+    --background: #F8F2F2;
     --foreground: #1E1E1E;
     --foreground-muted: #708d81;
 
     --color-primary: #1E1E1E;
     --color-secondary: #ccbbff;
-    --color-accent: #E3E6E8;
+    --color-accent: #E5E3E9;
 
     --font-mono: var(--font-jetbrains-mono);
   }
@@ -30,7 +30,7 @@
 }
 
 body {
-  background: linear-gradient(0deg,rgba(255, 255, 255, 1) 0%, rgba(249, 248, 242, 1) 100%);
+  background-color: #F8F2F2;
   color: var(--foreground);
   font-family: var(--font-jetbrains-mono);
 }
