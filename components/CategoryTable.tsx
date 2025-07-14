@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface CategoryItem {
   id: string | number;
@@ -9,31 +9,32 @@ interface CategoryItem {
 interface Props {
   className?: string;
   categories?: CategoryItem[];
+  onSelectionChange?: (selectedIds: string[]) => void;
 }
 
 export default function CategoryTable({
   className = "",
   categories = [],
+  onSelectionChange,
 }: Props) {
-  const [checkedItems, setCheckedItems] = useState<
-    Record<string | number, boolean>
-  >({});
-
-  // Initialize checked items when categories change
-  useEffect(() => {
-    const initialCheckedItems: Record<string | number, boolean> = {};
-    categories.forEach((category) => {
-      initialCheckedItems[category.id] = false;
-    });
-    setCheckedItems(initialCheckedItems);
-  }, [categories]);
+  const [checkedItems, setCheckedItems] = useState<Set<string | number>>(new Set());
 
   const handleCheckboxChange = (id: string | number) => {
-    setCheckedItems((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-    console.log(checkedItems);
+    const newCheckedItems = new Set(checkedItems);
+    
+    if (newCheckedItems.has(id)) {
+      newCheckedItems.delete(id);
+    } else {
+      newCheckedItems.add(id);
+    }
+    
+    setCheckedItems(newCheckedItems);
+    
+    // Call the callback immediately when selection changes
+    if (onSelectionChange) {
+      const selectedIds = Array.from(newCheckedItems).map(id => id.toString());
+      onSelectionChange(selectedIds);
+    }
   };
 
   // Sample JSON data - replace this with your actual data source
@@ -43,8 +44,8 @@ export default function CategoryTable({
     { id: 3, category_name: "C++" },
     { id: 4, category_name: "GoLang" },
   ];
-  const displayCategories =
-    categories.length > 0 ? categories : defaultCategories;
+
+  const displayCategories = categories.length > 0 ? categories : defaultCategories;
 
   return (
     <div className={`flex flex-col ${className}`}>
@@ -55,16 +56,14 @@ export default function CategoryTable({
             <input
               type="checkbox"
               id={`category-${category.id}`}
-              checked={checkedItems[category.id] || false}
+              checked={checkedItems.has(category.id)}
               onChange={() => handleCheckboxChange(category.id)}
-              className="peer relative appearance-none
-                w-4 h-4 border
-                border-primary 
-                cursor-pointer
-                rounded
-                checked:bg-secondary
-                focus:outline-none
-                focus:ring-offset-1"
+              className="w-4 h-4 border border-primary rounded cursor-pointer accent-primary
+                         checked:background-black-100 checked:border-primary
+                         focus:outline-none focus:ring-0 focus:ring-primary focus:ring-offset-1
+                         relative after:content-['✓'] after:text-white after:text-xs 
+                         after:absolute after:inset-0 after:flex after:items-center 
+                         after:justify-center after:opacity-0 checked:after:opacity-100"
             />
             <label
               htmlFor={`category-${category.id}`}
