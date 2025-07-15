@@ -95,7 +95,7 @@ const BLOG_POSTS = [
 
 // Create a lookup map for better performance
 const CATEGORY_LOOKUP = new Map(
-  CATEGORIES.map(cat => [cat.id.toString(), cat.category_name])
+  CATEGORIES.map((cat) => [cat.id.toString(), cat.category_name])
 );
 
 export default function HomePage({ className = "" }: Props) {
@@ -110,23 +110,23 @@ export default function HomePage({ className = "" }: Props) {
     if (selectedCategories.length === 0) {
       return BLOG_POSTS;
     }
-    
+
     // Get the selected category names using the lookup map
     const selectedCategoryNames = selectedCategories
-      .map(id => CATEGORY_LOOKUP.get(id))
+      .map((id) => CATEGORY_LOOKUP.get(id))
       .filter(Boolean) as string[];
-    
+
     if (selectedCategoryNames.length === 0) {
       return BLOG_POSTS;
     }
-    
+
     // Create a Set for O(1) lookups
     const selectedCategorySet = new Set(
-      selectedCategoryNames.map(name => name.toLowerCase())
+      selectedCategoryNames.map((name) => name.toLowerCase())
     );
-    
-    return BLOG_POSTS.filter(post =>
-      post.categories.some(category => 
+
+    return BLOG_POSTS.filter((post) =>
+      post.categories.some((category) =>
         selectedCategorySet.has(category.toLowerCase())
       )
     );
@@ -139,15 +139,16 @@ export default function HomePage({ className = "" }: Props) {
       </div>
       <div className="grid grid-cols-4 my-10 gap-5">
         <div className="col-span-1">
-          <CategoryTable 
-            categories={CATEGORIES} 
-            onSelectionChange={handleSelectionChange} 
+          <CategoryTable
+            categories={CATEGORIES}
+            onSelectionChange={handleSelectionChange}
           />
         </div>
         <div className="col-span-3">
           <Feed blogFeed={filteredFeed} />
         </div>
       </div>
+      {/* <div className="w-full h-[18vh]">.</div> */}
     </div>
   );
 }

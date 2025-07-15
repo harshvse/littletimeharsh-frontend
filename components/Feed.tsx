@@ -21,13 +21,13 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
 
   const handleVisibilityToggle = (id: number) => {
     const newExpandedItems = new Set(expandedItems);
-    
+
     if (newExpandedItems.has(id)) {
       newExpandedItems.delete(id);
     } else {
       newExpandedItems.add(id);
     }
-    
+
     setExpandedItems(newExpandedItems);
   };
 
@@ -39,12 +39,12 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
         <div className="col-span-3">/Title</div>
         <div></div>
       </div>
-      
+
       {/* Blog posts */}
       {blogFeed.map((post) => (
         <div key={post.id} className="border-b">
           {/* Main row - clickable header */}
-          <div 
+          <div
             className="grid grid-cols-5 hover:bg-secondary text-lg font-medium uppercase py-4 cursor-pointer items-center"
             onClick={() => handleVisibilityToggle(post.id)}
           >
@@ -58,7 +58,7 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
               )}
             </div>
           </div>
-          
+
           {/* Animated details section */}
           <div
             className={`transition-all duration-300 ease-in-out overflow-hidden ${
@@ -70,28 +70,34 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
             <div className="p-4 bg-secondary">
               {/* Summary */}
               <div className="mb-4">
-                <div className="uppercase text-sm font-medium mb-2">Summary:</div>
+                <div className="uppercase text-sm font-medium mb-2">
+                  Summary:
+                </div>
                 <div className="text-sm leading-relaxed">{post.summary}</div>
               </div>
-              
+
               {/* Author and Categories row */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Author */}
                 <div>
-                  <div className="uppercase text-sm font-medium mb-2">Author:</div>
-                  <div className="inline-block bg-secondary text-primary px-2 py-1 rounded text-sm">
+                  <div className="uppercase text-sm font-medium mb-2">
+                    Author:
+                  </div>
+                  <div className="inline-block bg-primary text-secondary px-2 py-1 rounded text-sm">
                     {post.author}
                   </div>
                 </div>
-                
+
                 {/* Categories */}
                 <div>
-                  <div className="uppercase text-sm font-medium mb-2">Categories:</div>
+                  <div className="uppercase text-sm font-medium mb-2">
+                    Categories:
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {post.categories.map((category, index) => (
                       <span
                         key={`${post.id}-${category}-${index}`}
-                        className="bg-primary text-accent px-2 py-1 rounded text-sm"
+                        className="bg-primary text-secondary px-2 py-1 rounded text-sm"
                       >
                         {category}
                       </span>
