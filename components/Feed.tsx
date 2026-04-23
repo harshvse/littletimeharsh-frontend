@@ -1,6 +1,7 @@
 "use client";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ExternalLink } from "lucide-react";
 import { useState } from "react";
+import Link from "next/link";
 
 type BlogPost = {
   id: number;
@@ -8,15 +9,20 @@ type BlogPost = {
   title: string;
   summary: string;
   author: string;
-  categories: string[];
+  categories: number[];
 };
 
 interface Props {
   className?: string;
   blogFeed: BlogPost[];
+  categoryLookup?: Map<string, string>;
 }
 
-export default function Feed({ className = "", blogFeed = [] }: Props) {
+export default function Feed({
+  className = "",
+  blogFeed = [],
+  categoryLookup,
+}: Props) {
   const [expandedItems, setExpandedItems] = useState<Set<number>>(new Set());
 
   const handleVisibilityToggle = (id: number) => {
@@ -34,7 +40,7 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
   return (
     <div className={`flex flex-col ${className}`}>
       {/* Header */}
-      <div className="grid grid-cols-5 pb-1 font-medium border-b">
+      <div className="hidden md:grid grid-cols-5 pb-1 font-medium border-b">
         <div>/Date</div>
         <div className="col-span-3">/Title</div>
         <div></div>
@@ -45,17 +51,55 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
         <div key={post.id} className="border-b">
           {/* Main row - clickable header */}
           <div
-            className="grid grid-cols-5 hover:bg-secondary text-lg font-medium uppercase py-4 cursor-pointer items-center"
+            className="flex md:grid md:grid-cols-5 hover:bg-secondary py-4 cursor-pointer items-start md:items-center"
             onClick={() => handleVisibilityToggle(post.id)}
           >
-            <div className="text-sm">{post.date}</div>
-            <div className="col-span-3 pr-4">{post.title}</div>
-            <div className="flex justify-end">
-              {expandedItems.has(post.id) ? (
-                <ChevronUp className="transition-transform duration-200 hover:scale-110" />
-              ) : (
-                <ChevronDown className="transition-transform duration-200 hover:scale-110" />
-              )}
+            {/* Mobile View */}
+            <div className="md:hidden flex items-start justify-between gap-3 w-full">
+              <div className="flex-1 min-w-0">
+                <div className="text-xs text-gray-500 mb-1">{post.date}</div>
+                <div className="text-sm font-medium uppercase break-words">
+                  {post.title}
+                </div>
+              </div>
+              <div className="flex items-center gap-1 flex-shrink-0">
+                <Link
+                  href={`/blog/${post.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2 hover:bg-primary hover:text-secondary rounded transition-colors"
+                  title="Open post"
+                >
+                  <ExternalLink className="w-4 h-4" />
+                </Link>
+                {expandedItems.has(post.id) ? (
+                  <ChevronUp className="transition-transform duration-200 hover:scale-110" />
+                ) : (
+                  <ChevronDown className="transition-transform duration-200 hover:scale-110" />
+                )}
+              </div>
+            </div>
+
+            {/* Desktop View */}
+            <div className="hidden md:contents">
+              <div className="text-sm">{post.date}</div>
+              <div className="col-span-3 pr-4 text-lg font-medium uppercase">
+                {post.title}
+              </div>
+              <div className="flex justify-end items-center gap-2">
+                <Link
+                  href={`/blog/${post.id}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="p-2 hover:bg-primary hover:text-secondary rounded transition-colors"
+                  title="Open post"
+                >
+                  <ExternalLink className="w-5 h-5" />
+                </Link>
+                {expandedItems.has(post.id) ? (
+                  <ChevronUp className="transition-transform duration-200 hover:scale-110" />
+                ) : (
+                  <ChevronDown className="transition-transform duration-200 hover:scale-110" />
+                )}
+              </div>
             </div>
           </div>
 
@@ -94,12 +138,13 @@ export default function Feed({ className = "", blogFeed = [] }: Props) {
                     Categories:
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    {post.categories.map((category, index) => (
+                    {post.categories.map((categoryId, index) => (
                       <span
-                        key={`${post.id}-${category}-${index}`}
+                        key={`${post.id}-${categoryId}-${index}`}
                         className="bg-primary text-secondary px-2 py-1 rounded text-sm"
                       >
-                        {category}
+                        {categoryLookup?.get(categoryId.toString()) ||
+                          `Category ${categoryId}`}
                       </span>
                     ))}
                   </div>
