@@ -1,48 +1,65 @@
 import BlogArticle from "@/components/BlogArticle";
-import { BLOG_POSTS_DETAIL } from "@/lib/blogData";
-import { CATEGORIES } from "@/lib/constants";
+import NavBar from "@/components/Navbar";
+import Footer from "@/components/Footer";
+import { fetchPost, fetchCategories } from "@/lib/api";
 
-// Create category lookup map
-const CATEGORY_LOOKUP = new Map(
-  CATEGORIES.map((cat) => [cat.id.toString(), cat.category_name]),
-);
+export const dynamic = "force-dynamic";
 
 interface PageProps {
-  params: {
-    id: string;
-  };
+  params: Promise<{ id: string }>;
 }
 
-export async function generateStaticParams() {
-  return (
-    BLOG_POSTS_DETAIL &&
-    Object.values(BLOG_POSTS_DETAIL).map((post) => ({
-      id: post.id.toString(),
-    }))
+export default async function BlogPage({ params }: PageProps) {
+  const { id } = await params;
+  const [post, categories] = await Promise.all([
+    fetchPost(parseInt(id)),
+    fetchCategories(),
+  ]);
+
+  const categoryLookup = new Map(
+    categories.map((c) => [c.id.toString(), c.category_name]),
   );
-}
-
-export default function BlogPage({ params }: PageProps) {
-  const post = BLOG_POSTS_DETAIL[parseInt(params.id)];
 
   if (!post) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <h1 className="text-2xl">Article not found</h1>
+      <div className="min-h-screen flex flex-col">
+        <div className="px-4 sm:px-8 md:px-12 lg:px-20 flex-1">
+          <header>
+            <NavBar />
+          </header>
+          <main className="flex items-center justify-center py-20">
+            <h1 className="text-2xl uppercase">Article not found</h1>
+          </main>
+        </div>
+        <footer className="w-full">
+          <Footer />
+        </footer>
       </div>
     );
   }
 
   return (
-    <BlogArticle
-      id={post.id}
-      title={post.title}
-      date={post.date}
-      author={post.author}
-      categories={post.categories}
-      summary={post.summary}
-      content={post.content}
-      categoryLookup={CATEGORY_LOOKUP}
-    />
+    <div className="min-h-screen flex flex-col">
+      <div className="px-4 sm:px-8 md:px-12 lg:px-20 flex-1">
+        <header>
+          <NavBar />
+        </header>
+        <main>
+          <BlogArticle
+            id={post.id}
+            title={post.title}
+            date={post.date}
+            author={post.author}
+            categories={post.categories}
+            summary={post.summary}
+            content={post.content}
+            categoryLookup={categoryLookup}
+          />
+        </main>
+      </div>
+      <footer className="w-full">
+        <Footer />
+      </footer>
+    </div>
   );
 }

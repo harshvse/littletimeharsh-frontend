@@ -6,8 +6,8 @@ interface NavbarProps {
 
 export default function NavBar({ className = "" }: NavbarProps) {
   return (
-    <nav className="flex h-[5vh] items-center justify-between uppercase">
-      <div className="flex gap-1">
+    <nav className="flex h-auto min-h-[5vh] items-center justify-between uppercase py-2 gap-2 flex-wrap">
+      <div className="flex flex-wrap gap-1">
         <NavHeader href="/">Blog</NavHeader>
         <NavHeader href="/github">Github</NavHeader>
         <NavHeader href="/linkedin">Linkedin</NavHeader>
