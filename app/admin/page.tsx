@@ -3,6 +3,8 @@ import { useEffect, useState, useCallback } from "react";
 import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BlogEditor from "@/components/admin/BlogEditor";
+import { ProtectedRoute } from "@/components/ProtectedRoute";
+import { useAuth } from "@/app/AuthContext";
 import {
   Post, Category,
   fetchPosts, fetchCategories,
@@ -10,19 +12,16 @@ import {
 } from "@/lib/api";
 import {
   PlusCircle, Trash2, Edit2, ExternalLink, Loader2,
-  BookOpen, Tag, LogOut, Eye, EyeOff,
+  BookOpen, Tag, LogOut,
 } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type Tab = "posts" | "editor" | "categories";
 
-const STORAGE_KEY = "wblog_admin";
-
-export default function AdminPage() {
-  const [authed, setAuthed] = useState(false);
-  const [password, setPassword] = useState("");
-  const [pwError, setPwError] = useState("");
-  const [showPw, setShowPw] = useState(false);
+function AdminContent() {
+  const { logout } = useAuth();
+  const router = useRouter();
 
   const [tab, setTab] = useState<Tab>("posts");
   const [posts, setPosts] = useState<Post[]>([]);
@@ -34,25 +33,10 @@ export default function AdminPage() {
   const [catSaving, setCatSaving] = useState(false);
   const [catError, setCatError] = useState("");
 
-  // ── Auth ──────────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (sessionStorage.getItem(STORAGE_KEY) === "1") setAuthed(true);
-  }, []);
-
-  const handleLogin = () => {
-    const correct = process.env.NEXT_PUBLIC_ADMIN_PASSWORD;
-    if (password === correct) {
-      sessionStorage.setItem(STORAGE_KEY, "1");
-      setAuthed(true);
-    } else {
-      setPwError("Incorrect password.");
-    }
-  };
-
-  const handleLogout = () => {
-    sessionStorage.removeItem(STORAGE_KEY);
-    setAuthed(false);
-    setPassword("");
+  // ── Handlers ──────────────────────────────────────────────────────────
+  const handleLogout = async () => {
+    await logout();
+    router.push("/admin/login");
   };
 
   // ── Data ──────────────────────────────────────────────────────────────
@@ -65,8 +49,8 @@ export default function AdminPage() {
   }, []);
 
   useEffect(() => {
-    if (authed) reload();
-  }, [authed, reload]);
+    reload();
+  }, [reload]);
 
   // ── Handlers ──────────────────────────────────────────────────────────
   const handleEditorSave = (saved: Post) => {
@@ -112,47 +96,6 @@ export default function AdminPage() {
     setCategories((prev) => prev.filter((c) => c.id !== id));
   };
 
-  // ── Password Gate ─────────────────────────────────────────────────────
-  if (!authed) {
-    return (
-      <div className="min-h-screen flex flex-col">
-        <div className="px-4 sm:px-8 md:px-12 lg:px-20 flex-1">
-          <header><NavBar /></header>
-          <main className="flex items-center justify-center py-24">
-            <div className="w-full max-w-sm">
-              <h1 className="text-3xl font-bold uppercase tracking-tight mb-8">Admin</h1>
-              <div className="relative mb-4">
-                <input
-                  type={showPw ? "text" : "password"}
-                  className="w-full border-b border-gray-400 bg-transparent py-2 pr-10 focus:outline-none focus:border-primary text-sm"
-                  placeholder="Password"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); setPwError(""); }}
-                  onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-                  autoFocus
-                />
-                <button
-                  onClick={() => setShowPw((v) => !v)}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
-                >
-                  {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {pwError && <p className="text-red-500 text-xs mb-3">{pwError}</p>}
-              <button
-                onClick={handleLogin}
-                className="w-full bg-primary text-secondary py-2 text-sm uppercase font-semibold hover:opacity-80 transition-opacity"
-              >
-                Enter
-              </button>
-            </div>
-          </main>
-        </div>
-        <footer className="w-full"><Footer /></footer>
-      </div>
-    );
-  }
-
   // ── Admin UI ──────────────────────────────────────────────────────────
   return (
     <div className="min-h-screen flex flex-col">
@@ -181,9 +124,8 @@ export default function AdminPage() {
               <button
                 key={id}
                 onClick={() => { setTab(id); if (id === "editor" && editingPost === undefined) setEditingPost(null); }}
-                className={`flex items-center gap-1.5 px-4 py-2.5 border-b-2 transition-colors ${
-                  tab === id ? "border-primary text-primary" : "border-transparent text-gray-400 hover:text-gray-700"
-                }`}
+                className={`flex items-center gap-1.5 px-4 py-2.5 border-b-2 transition-colors ${tab === id ? "border-primary text-primary" : "border-transparent text-gray-400 hover:text-gray-700"
+                  }`}
               >
                 {icon} {label}
               </button>
@@ -232,11 +174,10 @@ export default function AdminPage() {
                           {post.title}
                         </div>
                         <div className="col-span-2">
-                          <span className={`text-xs font-semibold px-2 py-0.5 ${
-                            post.status === "published"
+                          <span className={`text-xs font-semibold px-2 py-0.5 ${post.status === "published"
                               ? "bg-green-100 text-green-700"
                               : "bg-gray-100 text-gray-500"
-                          }`}>
+                            }`}>
                             {post.status}
                           </span>
                         </div>
@@ -259,9 +200,8 @@ export default function AdminPage() {
                         <div className="flex-1 min-w-0">
                           <div className="text-xs text-gray-400 mb-0.5">{post.date}</div>
                           <div className="text-sm font-medium uppercase truncate">{post.title}</div>
-                          <span className={`text-xs font-semibold px-1.5 py-0.5 mt-1 inline-block ${
-                            post.status === "published" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
-                          }`}>
+                          <span className={`text-xs font-semibold px-1.5 py-0.5 mt-1 inline-block ${post.status === "published" ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-500"
+                            }`}>
                             {post.status}
                           </span>
                         </div>
@@ -336,5 +276,13 @@ export default function AdminPage() {
       </div>
       <footer className="w-full"><Footer /></footer>
     </div>
+  );
+}
+
+export default function AdminPage() {
+  return (
+    <ProtectedRoute>
+      <AdminContent />
+    </ProtectedRoute>
   );
 }

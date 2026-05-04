@@ -103,3 +103,68 @@ export async function deleteCategory(id: number): Promise<void> {
   const res = await fetch(`${API_URL}/api/categories/${id}`, { method: 'DELETE' });
   if (!res.ok) throw new Error(await res.text());
 }
+
+// ── Authentication ────────────────────────────────────────────────────────
+
+export interface LoginRequest {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  success: boolean;
+  message?: string;
+}
+
+export async function login(username: string, password: string): Promise<LoginResponse> {
+  try {
+    const res = await fetch(`${API_URL}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+      credentials: 'include', // Include cookies for session
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      return { success: true, message: data.message };
+    } else if (res.status === 401) {
+      const data = await res.json();
+      return { success: false, message: data.message || 'Invalid username or password' };
+    } else {
+      return { success: false, message: 'Login failed. Please try again.' };
+    }
+  } catch (error) {
+    return { success: false, message: 'Login failed. Please try again.' };
+  }
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await fetch(`${API_URL}/api/auth/logout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+    });
+  } catch (error) {
+    console.error('Logout failed:', error);
+  }
+}
+
+export async function checkAuth(): Promise<boolean> {
+  try {
+    const res = await fetch(`${API_URL}/api/auth/check`, {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+    });
+
+    if (res.ok) {
+      const data = await res.json();
+      return data.authenticated === true;
+    }
+    return false;
+  } catch (error) {
+    return false;
+  }
+}
