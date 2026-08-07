@@ -2,6 +2,8 @@
 import Link from "next/link";
 import { ChevronLeft } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import rehypeHighlight from "rehype-highlight";
+import "highlight.js/styles/github-dark.css";
 
 interface BlogArticleProps {
   id: number;
@@ -84,6 +86,7 @@ export default function BlogArticle({
       {/* Markdown content */}
       <article className="max-w-3xl prose prose-sm md:prose-base prose-headings:font-bold prose-headings:uppercase prose-headings:tracking-tight max-w-none">
         <ReactMarkdown
+          rehypePlugins={[[rehypeHighlight, { detect: true }]]}
           components={{
             h1: ({ ...props }: any) => (
               <h1
@@ -115,20 +118,22 @@ export default function BlogArticle({
             li: ({ ...props }: any) => (
               <li className="mb-2 text-gray-700 text-sm md:text-base" {...props} />
             ),
-            code: ({ inline, ...props }: any) =>
-              inline ? (
+            code: ({ className, ...props }: any) => {
+              const isBlock = /language-|hljs/.test(className ?? "");
+              return isBlock ? (
                 <code
-                  className="bg-accent text-primary px-2 py-0.5 text-sm font-mono"
+                  className={`${className ?? ""} font-mono text-xs md:text-sm`}
                   {...props}
                 />
               ) : (
                 <code
-                  className="block bg-primary text-secondary p-4 my-4 overflow-x-auto font-mono text-xs md:text-sm"
+                  className="bg-accent text-primary px-2 py-0.5 text-sm font-mono"
                   {...props}
                 />
-              ),
+              );
+            },
             pre: ({ ...props }: any) => (
-              <pre className="mb-4 overflow-x-auto" {...props} />
+              <pre className="my-4 overflow-x-auto rounded-md" {...props} />
             ),
             blockquote: ({ ...props }: any) => (
               <blockquote
